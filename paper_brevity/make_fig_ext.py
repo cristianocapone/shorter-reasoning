@@ -33,15 +33,15 @@ for k, (ax, (m, b, title, bname, col)) in enumerate(zip(axs, PANELS)):
         ax.plot(range(5), frc, color=c, lw=lw, marker="o", ms=2.6, mew=0)
     tok = {c["budget"]: c["tokens_rel_pct"] for c in R["contrasts"] if c["a"] == m and c["b"] == b}
     tb = 4096 if m == "l1max4k" else 8192
-    ax.text(0.97 if m != "l1max4k" else 0.03, 0.05, f"tokens with forced\nanswers at {tb // 1024}k: {tok[tb]:+.0f}%".replace("-", "\u2212"),
-            transform=ax.transAxes, ha="right" if m != "l1max4k" else "left", va="bottom", fontsize=6.4, color=INK2)
+    ax.text(0.97, 0.05, f"tokens with forced\nanswers at {tb // 1024}k: {tok[tb]:+.0f}%".replace("-", "\u2212"),
+            transform=ax.transAxes, ha="right", va="bottom", fontsize=6.4, color=INK2)
     ax.set_title(title, fontsize=7.4, color=col, pad=11, fontweight="bold")
     ax.text(0.5, 1.01, f"vs {bname}", transform=ax.transAxes, ha="center", va="bottom", fontsize=6.3, color=MUTED)
     ax.set_xticks(range(5)); ax.set_xticklabels(["1k", "2k", "4k", "8k", "16k"])
     ax.axvspan(1.75, 3.25, color=GRID, zorder=0, lw=0)
     if m == "l1max4k":
         ax.axvspan(2.5, 4.3, facecolor="none", hatch="////", edgecolor="#d9d8d3", lw=0, zorder=0)
-        ax.text(3.4, 40, "beyond its\n4k instruction", ha="center", fontsize=5.8, color=MUTED)
+        ax.text(3.4, 52, "beyond its\n4k instruction", ha="center", fontsize=5.8, color=MUTED)
     ax.set_ylim(0, 92); ax.set_xlim(-0.3, 4.3)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)

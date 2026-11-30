@@ -45,15 +45,15 @@ axa.text(-0.3, 3.62, "a", fontsize=10, fontweight="bold", color=INK, va="bottom"
 
 # ---- b: the split of a gain (schematic) ----
 axb = fig.add_axes([0.62, 0.60, 0.36, 0.32])
-for x, fin, ans, lab in ((0, 7.0, 1.5, "tight limit"), (1, 0.8, 0.6, "loose limit")):
+for x, fin, ans, lab in ((0, 7.0, 1.5, "tight limit"), (1.25, 0.8, 0.6, "loose limit")):
     axb.bar(x, ans, width=0.5, color=C_ANS)
     axb.bar(x, fin, bottom=ans, width=0.5, color=C_FIN)
     axb.text(x, -0.5, lab, ha="center", va="top", fontsize=6.6, color=INK2)
 axb.text(0.33, 1.5 + 3.5, "from finishing\nin time", color=C_FIN, fontsize=6.6, va="center")
-axb.text(0.33, 0.75, "with forced answers:\nfaster progress\nor better answers", color=C_ANS, fontsize=6.4, va="center")
+axb.text(0.33, 2.3, "with forced answers:\nfaster progress\nor better answers", color=C_ANS, fontsize=6.2, va="center")
 axb.annotate("", xy=(-0.32, 8.5), xytext=(-0.32, 0), arrowprops=dict(arrowstyle="<->", color=C_APP, lw=0.8))
 axb.text(-0.38, 4.25, "apparent gain", rotation=90, ha="right", va="center", fontsize=6.4, color=MUTED)
-axb.set_xlim(-0.7, 1.6); axb.set_ylim(0, 9); axb.axis("off")
+axb.set_xlim(-0.7, 1.75); axb.set_ylim(0, 9); axb.axis("off")
 axb.text(-0.75, 9.4, "b", fontsize=10, fontweight="bold", color=INK, va="bottom")
 axb.text(0.45, 9.4, "an accuracy gain under a limit (schematic)", fontsize=6.8, color=INK2, va="bottom", ha="center")
 

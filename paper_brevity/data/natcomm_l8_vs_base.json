@@ -1,0 +1,55 @@
+{
+ "llama_untouched_vs_students": {
+  "n_problems": 500,
+  "accuracy_pct": {
+   "base": 87.7,
+   "S": 83.725,
+   "R": 83.475
+  },
+  "correct_per_million": {
+   "base": 209.29,
+   "S": 172.89,
+   "R": 154.23
+  },
+  "S_minus_base_acc_pts": -3.975,
+  "S_minus_base_acc_ci": [
+   -5.1,
+   -2.9
+  ],
+  "S_minus_base_cpm": -36.4,
+  "S_minus_base_cpm_ci": [
+   -46.316,
+   -26.173
+  ],
+  "R_minus_base_acc_pts": -4.225,
+  "R_minus_base_acc_ci": [
+   -5.5,
+   -3.0
+  ],
+  "R_minus_base_cpm": -55.06,
+  "R_minus_base_cpm_ci": [
+   -65.697,
+   -44.84
+  ]
+ },
+ "rescaling_check": [
+  {
+   "model": "R1-Distill-Llama-8B",
+   "threshold": 2404.0,
+   "n_mixed": 227,
+   "median_ratio": 0.913,
+   "random_long_pct": 35.6,
+   "shortest_long_pct": 29.4,
+   "rescaled_random_long_pct": 29.9
+  },
+  {
+   "model": "Qwen3-4B",
+   "threshold": 3217,
+   "n_mixed": 125,
+   "median_ratio": 0.756,
+   "random_long_pct": 48.6,
+   "shortest_long_pct": 30.1,
+   "rescaled_random_long_pct": 33.3
+  }
+ ]
+}

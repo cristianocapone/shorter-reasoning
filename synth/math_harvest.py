@@ -98,7 +98,24 @@ def norm(s):
         return s
 
 
+MC = os.environ.get("MATH_MC") == "1"   # multiple choice (synth/mmlupro_prep.py): grade the option letter in the last \\boxed{}
+
+
+def mc_letter(s):
+    """Option letter A-J at the start of a boxed answer: 'C', '(C)', 'C.', 'C) text', '\\text{C}', '\\textbf{(C)}'."""
+    if s is None:
+        return None
+    s = re.sub(r"\\(text|textbf|mathrm|mathbf)\s*\{", "", str(s)).replace("}", "").replace("{", "").strip()
+    if len(s) == 1 and s.upper() in "ABCDEFGHIJ":
+        return s.upper()
+    m = re.match(r"^\(?\s*([A-J])\s*\)?(?:[.:)\s]|$)", s)
+    return m.group(1) if m else None
+
+
 def correct(text, ref):
+    if MC:
+        p = mc_letter(boxed(text))
+        return p is not None and p == str(ref).strip().upper()
     p = norm(boxed(text)); r = norm(ref)
     return p is not None and p == r
 

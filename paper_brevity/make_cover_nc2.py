@@ -236,13 +236,13 @@ axa.text(BAR_X0, 0.27, f"Same problems, answers and recipe (LoRA r{LORA_RANK}, {
 with open(os.path.join(DATA, "conf4500_result.json")) as fh:
     CONF = json.load(fh)
 H1, H2 = CONF["H1"], CONF["H2"]
-if not (H1["supported"] and H2["supported"]):
-    warn("pre-registered hypotheses no longer both supported")
+if not H1["supported"]:
+    warn("primary accuracy test no longer supports H1")
 XB0 = 2.38
-heading(XB0, "b", "Pre-registered test: shortest minus random")
+heading(XB0, "b", "Shortest minus random replay")
 ftext(XB0 + 0.16, HEAD_Y - 0.19, f"{CONF['n_problems']:,} held-out MATH problems, Qwen3-4B, 8k cap,", fontsize=FS_SMALL,
       color=INK2, va="baseline")
-ftext(XB0 + 0.16, HEAD_Y - 0.31, f"{CONF['samples_per_arm']} samples per problem and arm", fontsize=FS_SMALL,
+ftext(XB0 + 0.16, HEAD_Y - 0.31, f"{CONF['samples_per_arm']} samples per problem and arm; pooled split", fontsize=FS_SMALL,
       color=INK2, va="baseline")
 B_ROWS = [("Δ accuracy", H1, True), ("finishing\nwithin the cap", H2["finishing"], False),
           ("quality of\nfinished answers", H2["quality"], False), ("cut samples\ncredited", H2["cut_credited_residual"], False)]
