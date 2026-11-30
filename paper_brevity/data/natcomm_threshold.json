@@ -1,0 +1,270 @@
+{
+ "n_problems": 500,
+ "n_attempts": 16000,
+ "models": {
+  "null": {
+   "nll": 43032.46,
+   "k": 3,
+   "BIC": 86094.0,
+   "t0_k": 0.222,
+   "v_fast": 1.789,
+   "v_slow": 0.495,
+   "arms": {
+    "base": {
+     "pi_fast": 0.399,
+     "a_fast": 2.471,
+     "a_slow": 4.709,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.73
+    },
+    "S": {
+     "pi_fast": 0.399,
+     "a_fast": 2.471,
+     "a_slow": 4.709,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.73
+    },
+    "R": {
+     "pi_fast": 0.399,
+     "a_fast": 2.471,
+     "a_slow": 4.709,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.73
+    },
+    "L": {
+     "pi_fast": 0.399,
+     "a_fast": 2.471,
+     "a_slow": 4.709,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.73
+    }
+   }
+  },
+  "path": {
+   "nll": 42939.67,
+   "k": 6,
+   "BIC": 85937.4,
+   "t0_k": 0.221,
+   "v_fast": 1.792,
+   "v_slow": 0.496,
+   "arms": {
+    "base": {
+     "pi_fast": 0.402,
+     "a_fast": 2.477,
+     "a_slow": 4.716,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.74
+    },
+    "S": {
+     "pi_fast": 0.47,
+     "a_fast": 2.477,
+     "a_slow": 4.716,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.74
+    },
+    "R": {
+     "pi_fast": 0.411,
+     "a_fast": 2.477,
+     "a_slow": 4.716,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.74
+    },
+    "L": {
+     "pi_fast": 0.314,
+     "a_fast": 2.477,
+     "a_slow": 4.716,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.74
+    }
+   }
+  },
+  "boundary": {
+   "nll": 43028.56,
+   "k": 9,
+   "BIC": 86144.2,
+   "t0_k": 0.228,
+   "v_fast": 1.771,
+   "v_slow": 0.497,
+   "arms": {
+    "base": {
+     "pi_fast": 0.401,
+     "a_fast": 2.419,
+     "a_slow": 4.761,
+     "mean_fast_k": 1.59,
+     "mean_slow_k": 9.81
+    },
+    "S": {
+     "pi_fast": 0.401,
+     "a_fast": 2.476,
+     "a_slow": 4.731,
+     "mean_fast_k": 1.63,
+     "mean_slow_k": 9.75
+    },
+    "R": {
+     "pi_fast": 0.401,
+     "a_fast": 2.447,
+     "a_slow": 4.802,
+     "mean_fast_k": 1.61,
+     "mean_slow_k": 9.9
+    },
+    "L": {
+     "pi_fast": 0.401,
+     "a_fast": 2.436,
+     "a_slow": 4.638,
+     "mean_fast_k": 1.6,
+     "mean_slow_k": 9.56
+    }
+   }
+  },
+  "both": {
+   "nll": 42918.5,
+   "k": 12,
+   "BIC": 85953.2,
+   "t0_k": 0.242,
+   "v_fast": 1.722,
+   "v_slow": 0.501,
+   "arms": {
+    "base": {
+     "pi_fast": 0.408,
+     "a_fast": 2.354,
+     "a_slow": 4.812,
+     "mean_fast_k": 1.61,
+     "mean_slow_k": 9.86
+    },
+    "S": {
+     "pi_fast": 0.486,
+     "a_fast": 2.45,
+     "a_slow": 5.005,
+     "mean_fast_k": 1.66,
+     "mean_slow_k": 10.24
+    },
+    "R": {
+     "pi_fast": 0.418,
+     "a_fast": 2.385,
+     "a_slow": 4.87,
+     "mean_fast_k": 1.63,
+     "mean_slow_k": 9.97
+    },
+    "L": {
+     "pi_fast": 0.306,
+     "a_fast": 2.307,
+     "a_slow": 4.516,
+     "mean_fast_k": 1.58,
+     "mean_slow_k": 9.26
+    }
+   }
+  }
+ },
+ "both_bootstrap": {
+  "base": {
+   "pi_ci": [
+    0.367,
+    0.455
+   ],
+   "a_fast_ci": [
+    1.745,
+    3.227
+   ],
+   "a_slow_ci": [
+    4.343,
+    5.512
+   ]
+  },
+  "S": {
+   "pi_ci": [
+    0.442,
+    0.538
+   ],
+   "a_fast_ci": [
+    1.844,
+    3.354
+   ],
+   "a_slow_ci": [
+    4.496,
+    5.813
+   ],
+   "dpi": 0.079,
+   "dpi_ci": [
+    0.061,
+    0.102
+   ],
+   "dpi_P": 0.0,
+   "da_fast": 0.096,
+   "da_fast_ci": [
+    0.035,
+    0.16
+   ],
+   "da_fast_P": 0.0,
+   "da_slow": 0.21,
+   "da_slow_ci": [
+    0.042,
+    0.393
+   ],
+   "da_slow_P": 0.01
+  },
+  "R": {
+   "pi_ci": [
+    0.376,
+    0.465
+   ],
+   "a_fast_ci": [
+    1.788,
+    3.286
+   ],
+   "a_slow_ci": [
+    4.431,
+    5.543
+   ],
+   "dpi": 0.011,
+   "dpi_ci": [
+    0.002,
+    0.023
+   ],
+   "dpi_P": 0.0,
+   "da_fast": 0.036,
+   "da_fast_ci": [
+    -0.019,
+    0.086
+   ],
+   "da_fast_P": 0.16,
+   "da_slow": 0.065,
+   "da_slow_ci": [
+    -0.034,
+    0.154
+   ],
+   "da_slow_P": 0.14
+  },
+  "L": {
+   "pi_ci": [
+    0.268,
+    0.359
+   ],
+   "a_fast_ci": [
+    1.759,
+    3.149
+   ],
+   "a_slow_ci": [
+    4.084,
+    5.082
+   ],
+   "dpi": -0.101,
+   "dpi_ci": [
+    -0.123,
+    -0.08
+   ],
+   "dpi_P": 0.0,
+   "da_fast": -0.043,
+   "da_fast_ci": [
+    -0.109,
+    0.012
+   ],
+   "da_fast_P": 0.13,
+   "da_slow": -0.301,
+   "da_slow_ci": [
+    -0.49,
+    -0.128
+   ],
+   "da_slow_P": 0.0
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+  "primary": {
+    "threshold": 2404.0,
+    "n_problems": 227,
+    "n_per_arm": 1816,
+    "S_long": 534,
+    "R_long": 647,
+    "delta_pp": -6.222466960352423,
+    "ci95": [
+      -8.755506607929515,
+      -3.6894273127753303
+    ],
+    "upper_below_zero": true
+  },
+  "sensitivity": {
+    "threshold": 3217.0,
+    "n_problems": 197,
+    "n_per_arm": 1576,
+    "S_long": 476,
+    "R_long": 583,
+    "delta_pp": -6.789340101522843,
+    "ci95": [
+      -9.644670050761421,
+      -4.060913705583756
+    ],
+    "upper_below_zero": true
+  },
+  "secondary": {
+    "accuracy_pct_SR": [
+      83.72500000000001,
+      83.475
+    ],
+    "accuracy_delta_pp": 0.25,
+    "accuracy_ci95": [
+      -0.75,
+      1.25
+    ],
+    "accuracy_noninferior": true,
+    "correct_per_million_SR": [
+      172.89454429174646,
+      154.22632794457274
+    ],
+    "throughput_delta": 18.66821634717371,
+    "throughput_ci95": [
+      9.072167926941988,
+      29.62175399007897
+    ]
+  }
+}

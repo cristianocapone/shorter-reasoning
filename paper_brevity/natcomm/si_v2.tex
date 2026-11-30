@@ -290,6 +290,87 @@ shortest replay vs untouched (MATH-500) & 0.939 & 4k & 0.00 & $+$0.48 \\
 \end{tabular}
 \end{table}
 
+\paragraph{Supplementary Note 9: correct answers under a shared token budget (exploratory).} We sampled 10,000 random orderings of the 500 MATH-500 problems. Within each ordering, all arms faced the same sequence. For each problem and arm we sampled uniformly from its eight saved Qwen3-4B attempts at a 32k cap and charged its generated tokens. Attempts counted as successes only if they finished correctly before the cumulative token count exceeded one million; the queue then closed. No answer was forced, and each problem was attempted once. The mean counts of correct answers were 141.5 (untouched), 144.2 (random replay) and 150.9 (shortest replay). For a long stream sampled from the same problem distribution, the ratio of finished correct answers to generated tokens gave 6.6 additional correct answers per million tokens for shortest versus random replay (95\% CI 4.1 to 9.4, 10,000 paired bootstrap resamples of problems). These estimates reuse one trained model per arm. They describe output-token expenditure on this workload. Script \texttt{synth/natcomm\_shared\_budget.py}.
+
+\paragraph{Supplementary Note 10: speed--accuracy functions and two-path stopping (exploratory).} \emph{Speed--accuracy functions.} Following the response-signal paradigm of cognitive psychology\cite{wickelgren1977speed,mcelree1989serial}, we fitted to each model's accuracy with a forced answer at budget $t$ (thousands of tokens) the function $A(t)=\lambda-(\lambda-a_0)\,e^{-\beta t}$: $\lambda$, the asymptote, is the accuracy reached with unlimited reasoning; $\beta$, the rate, how fast it is approached; $a_0$, the accuracy without reasoning, is shared within a model family. Each family was fitted jointly by least squares on the per-budget means, with 1{,}000 paired bootstrap resamples of problems (script \texttt{synth/natcomm\_satf.py}; Supplementary Table~\ref{tab:satf}). Reinforcement learning roughly doubled the rate, with or without a length penalty; the asymptote rose only for DLER and fell for L1-Max; the three replay rules left both unchanged. The fits use four or five budgets each, and for Qwen3-4B $a_0$ is extrapolated from 4k tokens. \emph{Two-path stopping.} We treated each attempt's length (thousands of tokens, 32k generations of Qwen3-4B, two seeds, 16{,}000 attempts) as the first-passage time of a unit-noise accumulator with drift $v$ to a boundary $a$, plus a shift $t_0$ (a Wald distribution), and each arm as a mixture of a fast and a slow path with weight $\pi$ on the fast one. Because the forced-answer curves of the four arms coincide, drifts and $t_0$ were shared ($v_{\mathrm{fast}}=1.79$, $v_{\mathrm{slow}}=0.50$ per 1k tokens, $t_0=0.22$k); attempts unfinished at 32k were right-censored. Allowing only the path weight to differ between arms described the lengths best (Supplementary Table~\ref{tab:paths}); letting the boundaries differ did not improve the fit, and the boundaries of shortest replay were, if anything, slightly higher (script \texttt{synth/natcomm\_threshold.py}). The two paths are largely problems of different difficulty: the share of long attempts of the untouched model rose from 16\% at MATH level 1 to 85\% at level 5, and shortest replay lowered it at every level, by 5 to 9 points. Tokens are not time and lengths are not evidence; the accumulator is an operational description.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{\textbf{Speed--accuracy functions fitted to accuracy with forced answers (exploratory).} $\lambda$, asymptote (\%); $\beta$, rate per 1{,}000 tokens; differences from each family's starting model with paired-bootstrap 95\% intervals: $\Delta\lambda$ in points and the ratio of rates.}
+\label{tab:satf}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+model & $\lambda$ & $\beta$ & $\Delta\lambda$ [95\% CI] & $\beta$ ratio [95\% CI] \\
+\midrule
+\multicolumn{5}{l}{\textit{R1-Distill-Qwen-1.5B; $a_0=0.396$, RMSE 0.78 points}} \\
+\quad R1-Distill-Qwen-1.5B & 80.3 & 0.722 & --- & --- \\
+\quad RL, no length penalty & 80.5 & 1.359 & $+$0.19 [$-$1.24, 1.45] & 1.88 [1.67, 2.13] \\
+\quad length penalty ($\alpha=0.2$) & 80.0 & 1.480 & $-$0.24 [$-$1.72, 1.13] & 2.05 [1.81, 2.38] \\
+\quad ThinkPrune & 80.8 & 1.657 & $+$0.48 [$-$0.80, 1.82] & 2.29 [2.04, 2.68] \\
+\quad DLER & 84.0 & 1.632 & $+$3.76 [2.04, 5.39] & 2.26 [1.99, 2.61] \\
+\multicolumn{5}{l}{\textit{DeepScaleR-1.5B; $a_0=0.558$, RMSE 0.22 points}} \\
+\quad DeepScaleR-1.5B & 84.7 & 0.613 & --- & --- \\
+\quad L1-Max (4k) & 78.1 & 1.413 & $-$6.62 [$-$8.44, $-$4.71] & 2.31 [1.94, 2.83] \\
+\multicolumn{5}{l}{\textit{Qwen3-4B; $a_0=0.684$, RMSE 0.18 points}} \\
+\quad Qwen3-4B, untouched & 92.7 & 0.129 & --- & --- \\
+\quad shortest replay & 92.8 & 0.133 & $+$0.09 [$-$0.50, 0.66] & 1.03 [0.94, 1.12] \\
+\quad random replay & 92.9 & 0.128 & $+$0.21 [$-$0.35, 0.70] & 0.99 [0.90, 1.09] \\
+\quad longest replay & 93.0 & 0.126 & $+$0.28 [$-$0.30, 0.85] & 0.97 [0.90, 1.05] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{\textbf{Two-path stopping model of the Qwen3-4B replay arms (exploratory).} Top: nested models and their Bayesian information criterion (lower is better). Bottom: weight of the fast path in the best model, and the boundaries of the fast and slow paths when they are allowed to differ between arms.}
+\label{tab:paths}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lcc}
+\toprule
+what differs between arms & parameters & BIC \\
+\midrule
+nothing differs & 3 & 86094.0 \\
+only the path weight $\pi$ & 6 & 85937.4 \\
+only the boundaries & 9 & 86144.2 \\
+path weight and boundaries & 12 & 85953.2 \\
+\bottomrule
+\end{tabular}\\[6pt]
+\begin{tabular}{lccc}
+\toprule
+arm & $\pi_{\mathrm{fast}}$ & $a_{\mathrm{fast}}$ & $a_{\mathrm{slow}}$ \\
+\midrule
+Qwen3-4B, untouched & 0.402 & 2.35 & 4.81 \\
+shortest replay & 0.470 & 2.45 & 5.00 \\
+random replay & 0.411 & 2.38 & 4.87 \\
+longest replay & 0.314 & 2.31 & 4.52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Supplementary Note 11: what fills the long attempts (exploratory).} In the saved reasoning of the 16{,}000 Qwen3-4B attempts at 32k, we located the first appearance of the final answer (a literal match of the final boxed expression, which can fire early on a short integer that also occurs as an intermediate value) and counted the word ``wait'' before and after it (script \texttt{synth/natcomm\_trace\_content.py}; Supplementary Table~\ref{tab:trace}). In every arm and on both paths, about 60\% of the reasoning tokens of a correct attempt came after the final answer first appeared. On the 125 problems on which the untouched model produced both short and long attempts, the long attempts reached the answer at a median of 1{,}052 tokens against 649 for the short ones, continued for 3{,}499 tokens against 1{,}442, used ``wait'' 16.9 times after the answer against 3.0, and were as often correct (92.5 and 92.4\%).
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{\textbf{Where the final answer first appears in the reasoning (Qwen3-4B, 32k, exploratory).} Short and long attempts split at 3{,}217 tokens. Median length; median token at which the final answer first appears and median tokens after it (correct attempts); mean count of ``wait'' before and after it.}
+\label{tab:trace}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccc}
+\toprule
+arm & path & attempts & length & answer at & after & ``wait'' before & ``wait'' after \\
+\midrule
+Qwen3-4B, untouched & short & 1{,}686 & 1{,}511 & 477 & 892 & 1.5 & 1.7 \\
+ & long & 2{,}314 & 8{,}354 & 2{,}262 & 4{,}424 & 29.7 & 23.4 \\
+shortest replay & short & 1{,}954 & 1{,}556 & 496 & 923 & 1.4 & 1.7 \\
+ & long & 2{,}046 & 8{,}802 & 2{,}454 & 4{,}320 & 31.0 & 21.8 \\
+random replay & short & 1{,}702 & 1{,}498 & 469 & 899 & 1.4 & 1.7 \\
+ & long & 2{,}298 & 8{,}252 & 2{,}234 & 4{,}378 & 29.3 & 22.8 \\
+longest replay & short & 1{,}337 & 1{,}471 & 468 & 868 & 1.5 & 1.9 \\
+ & long & 2{,}663 & 7{,}687 & 2{,}036 & 4{,}192 & 27.5 & 22.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{figS2.pdf}

@@ -1,0 +1,19 @@
+{
+  "budget": 1000000,
+  "n_queues": 10000,
+  "n_problems": 500,
+  "mean_correct_per_finite_queue": {
+    "base": 141.4771,
+    "R": 144.2405,
+    "S": 150.8636
+  },
+  "long_run_correct_per_million_tokens": {
+    "base": 141.8008165559084,
+    "R": 144.54433211457635,
+    "S": 151.14965186274353
+  },
+  "long_run_S_minus_R_ci95": [
+    4.135943290662875,
+    9.415783158412932
+  ]
+}

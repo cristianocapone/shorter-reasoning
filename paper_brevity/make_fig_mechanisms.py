@@ -3,9 +3,10 @@
  a-c  reasoning-length distributions of a method and its starting model: rescaling (length penalty), tail cut (DLER),
       path choice (shortest replay)
  d    scale x shape map of every model, colour = gain with forced answers at 8k
- e    path choice per problem: share of long attempts on problems that the untouched model always solves short,
-      sometimes long, or always long (Qwen3-4B, 32k generations, 8 attempts per problem)
- f    rescaling test: share of attempts finished against the starting model's lengths multiplied by the median ratio
+ e    share of long attempts on mixed-length problems after random and shortest replay: Qwen3-4B (exploratory, 32k)
+      and R1-Distill-Llama-8B (pre-registered replication, data/l832mix_result.json)
+ f    tokens before and after the final answer first appears, short vs long attempts on the same mixed problems
+      (untouched Qwen3-4B; data/natcomm_trace_content.jsonl)
     python3 paper_brevity/make_fig_mechanisms.py -> paper_brevity/figures/fig_mechanisms.{pdf,png}"""
 import glob, json, os
 from collections import defaultdict
@@ -51,7 +52,7 @@ fig = plt.figure(figsize=(7.2, 4.7))
 # ---- a-c: distributions ----
 P = [("rescaling: length penalty", ext("r1base"), ext("arora_a02"), "R1-Distill-Qwen-1.5B", "length penalty", COL["arora_a02"], 16384),
      ("tail cut: DLER", ext("r1base"), ext("dler"), "R1-Distill-Qwen-1.5B", "DLER", COL["dler"], 16384),
-     ("path choice: shortest replay", qw("base"), qw("S"), "Qwen3-4B, untouched", "shortest replay", COL["S"], 32768)]
+     ("shorter attempts after replay", qw("base"), qw("S"), "Qwen3-4B, untouched", "shortest replay", COL["S"], 32768)]
 for k, (title, b, m, bn, mn, c, cap) in enumerate(P):
     ax = fig.add_axes([0.04 + k * 0.33, 0.60, 0.29, 0.27])
     bins = np.logspace(np.log10(150), np.log10(cap * 1.05), 40)
@@ -71,7 +72,7 @@ pairs = [("arora_a0", "r1base", "e"), ("arora_a02", "r1base", "e"), ("thinkprune
          ("dsr", "r1base", "e"), ("l1max4k", "dsr", "e"), ("S", "base", "q"), ("R", "base", "q"), ("L", "base", "q"), ("KA", "base", "q")]
 norm = TwoSlopeNorm(vmin=-7, vcenter=0, vmax=7); cmap = plt.get_cmap("RdBu")
 axd.axhspan(0.85, 1.15, color=GRID, lw=0, zorder=0)
-for txt, y in (("rescaling", 1.0), ("tail cut", 0.5), ("path choice", 1.42)):
+for txt, y in (("rescaling", 1.0), ("tail cut", 0.5), ("wider spread", 1.42)):
     axd.text(0.21, y, txt, fontsize=6.0, color=MUTED, va="center")
 off = {"arora_a0": (0, 0.08, "center"), "R": (0, 0.08, "center"), "KA": (0, -0.08, "center"), "L": (0, -0.08, "center")}
 for m, b, src in pairs:
@@ -91,39 +92,53 @@ cax = axd.inset_axes([0.58, 0.93, 0.4, 0.035])
 cb = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap), cax=cax, orientation="horizontal", ticks=[-6, 0, 6])
 cax.set_title("gain, forced answers, 8k", fontsize=5.4, color=INK2, pad=2); cb.ax.tick_params(labelsize=5.4); cb.outline.set_linewidth(0.4)
 
-# ---- e: path choice per problem ----
-axe = fig.add_axes([0.42, 0.09, 0.24, 0.38])
-B, S, R = qw("base", True), qw("S", True), qw("R", True)
-ids = sorted(set(B) & set(S) & set(R)); thr = 3217
-pb = np.array([np.mean(np.array(B[t]) > thr) for t in ids])
-groups = [("always short", pb == 0), ("sometimes long", (pb > 0) & (pb < 1)), ("always long", pb == 1)]
-for gi, (gname, mask) in enumerate(groups):
-    for ai, (arm, D, c) in enumerate((("untouched", B, COL["base"]), ("random replay", R, COL["R"]), ("shortest replay", S, COL["S"]))):
-        v = np.mean([np.mean(np.array(D[t]) > thr) for t, mm in zip(ids, mask) if mm])
-        axe.bar(gi + (ai - 1) * 0.26, v, width=0.24, color=c, label=arm if gi == 0 else None)
-    axe.text(gi, -0.12, f"{gname}\n(n = {mask.sum()})", ha="center", va="top", fontsize=5.9, color=INK2)
-axe.set_xticks([]); axe.set_ylim(0, 1.05); axe.set_ylabel(f"share of long attempts (> {thr:,} tokens)", fontsize=6.6)
-axe.legend(frameon=False, fontsize=5.8, loc="upper left")
-axe.text(0.5, -0.33, "problems, by the untouched model's 8 attempts", transform=axe.transAxes, ha="center", fontsize=6.2, color=INK2)
-for s in ("top", "right"):
-    axe.spines[s].set_visible(False)
+# ---- e: path choice on mixed-length problems: Qwen3-4B (exploratory) and R1-Distill-Llama-8B (pre-registered) ----
+axe = fig.add_axes([0.415, 0.11, 0.23, 0.34])
+base, shortest, random = qw("base", True), qw("S", True), qw("R", True)
+threshold = 3217
+mixed = sorted(task for task, lengths in base.items() if min(lengths) <= threshold < max(lengths))
+L8 = json.load(open(os.path.join(ROOT, "data", "l832mix_result.json")))["primary"]
+vals = [("Qwen3-4B", 100 * np.mean(np.array([random[t] for t in mixed]) > threshold),
+         100 * np.mean(np.array([shortest[t] for t in mixed]) > threshold), f"{len(mixed)} problems\nexploratory"),
+        ("Llama-8B", 100 * L8["R_long"] / L8["n_per_arm"], 100 * L8["S_long"] / L8["n_per_arm"],
+         f"{L8['n_problems']} problems\npre-registered")]
+for g, (name, r_, s_, note) in enumerate(vals):
+    for j, (v, c, lab) in enumerate(((r_, COL["R"], "random"), (s_, COL["S"], "shortest"))):
+        x = g + (j - 0.5) * 0.36
+        axe.bar(x, v, width=0.33, color=c, label=lab if g == 0 else None)
+        axe.text(x, v + 1.2, f"{v:.0f}", ha="center", fontsize=6.2, color=INK)
+    axe.text(g, -6, f"{name}\n{note}", ha="center", va="top", fontsize=5.9, color=INK2)
+axe.set_xticks([]); axe.set_ylim(0, 60); axe.set_yticks([0, 20, 40, 60])
+axe.set_ylabel("long attempts on mixed-length problems (%)", fontsize=6.4)
+axe.legend(frameon=False, fontsize=5.8, loc="upper right", title="replayed solution", title_fontsize=5.8)
 
-# ---- f: rescaling test ----
-axf = fig.add_axes([0.75, 0.09, 0.23, 0.38])
-t = np.logspace(np.log10(500), np.log10(16384), 120)
-Lb = ext("r1base", True); Fb = lambda x: np.searchsorted(Lb, x, side="right") / len(Lb)
-axf.plot(t, Fb(t), color="#6f7480", lw=1.3)
-for m in ("arora_a02", "dler"):
-    Lm = ext(m, True); lam = np.median(ext(m)) / np.median(ext("r1base"))
-    axf.plot(t, np.searchsorted(Lm, t, side="right") / len(Lm), color=COL[m], lw=1.5)
-    axf.plot(t, Fb(t / lam), color=COL[m], lw=1.0, ls=(0, (3, 2)))
-axf.text(520, 0.74, "length penalty", color=COL["arora_a02"], fontsize=6.0)
-axf.text(1700, 0.96, "DLER", color=COL["dler"], fontsize=6.0, va="bottom")
-axf.text(3600, 0.33, "starting\nmodel", color="#6f7480", fontsize=6.0)
-axf.set_xscale("log", base=2); axf.set_xticks([512, 2048, 8192]); axf.set_xticklabels(["0.5k", "2k", "8k"])
-axf.set_ylim(0, 1.04); axf.set_xlabel("token budget", fontsize=6.6); axf.set_ylabel("share of attempts finished", fontsize=6.6)
-axf.plot([], [], color=INK2, lw=1.4, label="observed"); axf.plot([], [], color=INK2, lw=1.0, ls=(0, (3, 2)), label="lengths × λ")
-axf.legend(frameon=False, fontsize=5.8, loc="lower right")
+# ---- f: what fills the long path: tokens before and after the final answer first appears (same mixed problems) ----
+axf = fig.add_axes([0.75, 0.11, 0.23, 0.34])
+TC = [json.loads(l) for l in open(os.path.join(ROOT, "data", "natcomm_trace_content.jsonl"))]
+byp = defaultdict(list)
+for r in TC:
+    if r["arm"] == "base":
+        byp[r["task_id"]].append(r)
+pre = {"short": [], "long": []}; post = {"short": [], "long": []}; acc = {"short": [], "long": []}
+for t in mixed:
+    v = [x for x in byp.get(t, []) if x["ok"] and x["ans_tok"] is not None]
+    sh = [x for x in v if x["n"] <= threshold]; lo = [x for x in v if x["n"] > threshold]
+    allv = byp.get(t, [])
+    if sh and lo:
+        for key, grp in (("short", sh), ("long", lo)):
+            pre[key].append(np.median([x["ans_tok"] for x in grp])); post[key].append(np.median([x["n"] - x["ans_tok"] for x in grp]))
+    s_all = [x["ok"] for x in allv if x["n"] <= threshold]; l_all = [x["ok"] for x in allv if x["n"] > threshold]
+    if s_all and l_all:  # accuracy over all attempts, correct or not
+        acc["short"].append(np.mean(s_all)); acc["long"].append(np.mean(l_all))
+for yy, key in ((1, "short"), (0, "long")):
+    a, b = np.median(pre[key]), np.median(post[key])
+    axf.barh(yy, a, color="#2f3e5c", height=0.5); axf.barh(yy, b, left=a, color="#c98a2b", height=0.5)
+    axf.text(a + b + 120, yy, f"{100 * np.mean(acc[key]):.1f}% correct", va="center", fontsize=6.0, color=INK2)
+axf.set_yticks([1, 0], ["short\nattempts", "long\nattempts"]); axf.set_xlim(0, 7200)
+axf.set_xlabel("tokens (median over problems)", fontsize=6.4)
+from matplotlib.patches import Patch
+axf.legend(handles=[Patch(color="#2f3e5c", label="before the final answer first appears"), Patch(color="#c98a2b", label="after it")],
+           frameon=False, fontsize=5.6, loc="upper right", bbox_to_anchor=(1.02, 1.18))
 for ax, k in ((axd, "d"), (axe, "e"), (axf, "f")):
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)

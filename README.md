@@ -30,6 +30,7 @@ itself improved them.
 | shortest vs random replay, 4,500 MATH problems | `PREREG_MATH4500.md` | `synth/natcomm_conf_analysis.py` | `paper_brevity/data/conf4500_result.json` |
 | amendment: forced answers on the same generations | `PREREG_MATH4500_AMEND1.md` | `synth/natcomm_conf_forced_analysis.py` | `paper_brevity/data/conf4500_forced.json` |
 | published length-reduction methods | `PREREG_EXTERNAL.md` | `synth/natcomm_ext_analysis.py` | `paper_brevity/data/natcomm_ext.json` |
+| replication of the path effect on R1-Distill-Llama-8B | `PREREG_L8_MIXED_32K.md` | `synth/natcomm_l8_mixed.py` | `paper_brevity/data/l832mix_result.json` |
 
 The hashes of each pre-registration and of its scripts were logged with a UTC timestamp before the first job of each
 analysis; the logs and the scheduler records are in `paper_brevity/data/`. The Methods of the manuscript list every
@@ -41,6 +42,10 @@ deviation.
   (Fig. 3), `make_cover_nc2.py` (Fig. 4), `make_fig_cap.py` (Fig. 5); Fig. 1 and 2 also read the per-sample records,
   which are available on request.
 - Speed-only prediction of the forced-answer gains (Supplementary Note 8): `synth/natcomm_speed_only.py`.
+- Exploratory mechanism analyses: shared-budget simulation `synth/natcomm_shared_budget.py` (Note 9); speed-accuracy
+  functions `synth/natcomm_satf.py`, stopping lag `synth/natcomm_satf_stop.py`, two-path stopping model
+  `synth/natcomm_threshold.py` (Note 10); where the final answer first appears `synth/natcomm_trace_content.py` (Note 11;
+  needs the saved generations, available on request).
 - Manuscript: in `paper_brevity/natcomm/`, compile `si_v2.tex` first, then `main_v2.tex` (pdflatex + bibtex).
 - Analyses: the analysis scripts above run on the per-sample records (`runs_synth/agent_<tag>/`), which are deposited
   separately with the generations (see the Data availability statement of the manuscript).
