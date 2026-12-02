@@ -1,0 +1,32 @@
+{
+  "arora_a02": {
+    "abs_error_drift": 12.9375,
+    "abs_error_median": 1.26830560358621,
+    "ci95": [
+      -13.91862600424125,
+      -9.363986790232236
+    ],
+    "median_error_minus_drift_error": -11.66919439641379,
+    "observed_gain": 12.9375,
+    "predictions": {
+      "drift": 0.0,
+      "median": 14.205805603586214
+    },
+    "supported": true
+  },
+  "dler": {
+    "abs_error_drift": 0.6704720938416329,
+    "abs_error_median": 6.89213969535638,
+    "ci95": [
+      4.127603830041621,
+      7.73058957337479
+    ],
+    "median_error_minus_drift_error": 6.221667601514747,
+    "observed_gain": 18.5,
+    "predictions": {
+      "drift": 19.170472093841624,
+      "median": 11.607860304643623
+    },
+    "supported": true
+  }
+}

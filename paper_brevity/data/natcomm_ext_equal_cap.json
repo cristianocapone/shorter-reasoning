@@ -1,0 +1,82 @@
+{
+ "n": 500,
+ "spont_at_t_plus_1048": {
+  "est": 7.013,
+  "ci95": [
+   5.65,
+   8.412
+  ]
+ },
+ "forced_at_t": {
+  "est": 0.95,
+  "ci95": [
+   0.019,
+   1.894
+  ]
+ },
+ "difference": {
+  "est": -6.062,
+  "ci95": [
+   -7.169,
+   -5.0
+  ]
+ },
+ "cells": [
+  {
+   "a": "arora_a02",
+   "b": "r1base",
+   "budget": 4096,
+   "spont_tplus": 10.55,
+   "forced": 2.1
+  },
+  {
+   "a": "thinkprune",
+   "b": "r1base",
+   "budget": 4096,
+   "spont_tplus": 14.0,
+   "forced": 3.1
+  },
+  {
+   "a": "dler",
+   "b": "r1base",
+   "budget": 4096,
+   "spont_tplus": 18.0,
+   "forced": 6.85
+  },
+  {
+   "a": "l1max4k",
+   "b": "dsr",
+   "budget": 4096,
+   "spont_tplus": -0.65,
+   "forced": -4.1
+  },
+  {
+   "a": "arora_a02",
+   "b": "r1base",
+   "budget": 8192,
+   "spont_tplus": 4.95,
+   "forced": 0.65
+  },
+  {
+   "a": "thinkprune",
+   "b": "r1base",
+   "budget": 8192,
+   "spont_tplus": 6.25,
+   "forced": 1.25
+  },
+  {
+   "a": "dler",
+   "b": "r1base",
+   "budget": 8192,
+   "spont_tplus": 9.4,
+   "forced": 4.4
+  },
+  {
+   "a": "l1max4k",
+   "b": "dsr",
+   "budget": 8192,
+   "spont_tplus": -6.4,
+   "forced": -6.65
+  }
+ ]
+}

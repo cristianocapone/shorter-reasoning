@@ -1,0 +1,18 @@
+{
+ "comparison": "L1-Max told 1k vs told 4k",
+ "n": 500,
+ "boundary": 0.316,
+ "boundary_ci95": [
+  0.282,
+  0.355
+ ],
+ "drift": 1.238,
+ "drift_ci95": [
+  1.113,
+  1.415
+ ],
+ "median_length_k": [
+  0.3045,
+  1.241
+ ]
+}

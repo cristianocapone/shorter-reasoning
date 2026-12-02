@@ -1,0 +1,30 @@
+{
+ "base": {
+  "attempts": 2000,
+  "unfinished": 10,
+  "unfinished_repeated": 8,
+  "forced_acc_unfinished": 10.0,
+  "tail_ratio_unfinished_median": 0.054,
+  "tail_ratio_finished_median": 0.348
+ },
+ "S": {
+  "attempts": 2000,
+  "unfinished": 115,
+  "unfinished_repeated": 106,
+  "forced_acc_unfinished": 30.4,
+  "tail_ratio_unfinished_median": 0.062,
+  "tail_ratio_finished_median": 0.346
+ },
+ "problems_S_unfinished": {
+  "n": 69,
+  "base": 61.2,
+  "S": 52.5,
+  "contribution_pts": -1.2
+ },
+ "other_problems_contribution_pts": -0.25,
+ "all_finished_problems": {
+  "n": 430,
+  "base": 91.63,
+  "S": 91.28
+ }
+}

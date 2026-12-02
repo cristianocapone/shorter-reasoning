@@ -1,0 +1,143 @@
+{
+ "n_problems": 500,
+ "arms": [
+  "ref",
+  "RL",
+  "S",
+  "R"
+ ],
+ "ratios": {
+  "RL": {
+   "boundary": 1.108,
+   "boundary_ci95": [
+    1.0391,
+    1.2115
+   ],
+   "drift": 1.799,
+   "drift_ci95": [
+    1.6167,
+    2.0015
+   ]
+  },
+  "S": {
+   "boundary": 0.95,
+   "boundary_ci95": [
+    0.8799,
+    1.0391
+   ],
+   "drift": 1.083,
+   "drift_ci95": [
+    1.0,
+    1.2054
+   ]
+  },
+  "R": {
+   "boundary": 0.95,
+   "boundary_ci95": [
+    0.8913,
+    1.0259
+   ],
+   "drift": 1.0,
+   "drift_ci95": [
+    0.948,
+    1.1127
+   ]
+  }
+ },
+ "accuracy": {
+  "ref": {
+   "cut_as_wrong_8k": 72.95,
+   "finished_8k": 80.8
+  },
+  "RL": {
+   "cut_as_wrong_8k": 78.7,
+   "finished_8k": 88.5
+  },
+  "S": {
+   "cut_as_wrong_8k": 75.35,
+   "finished_8k": 83.55
+  },
+  "R": {
+   "cut_as_wrong_8k": 71.65,
+   "finished_8k": 79.8
+  }
+ },
+ "forced": {
+  "ref": {
+   "1024": 59.75,
+   "2048": 72.55,
+   "4096": 77.4,
+   "8192": 79.85,
+   "16384": 80.7
+  },
+  "RL": {
+   "1024": 71.15,
+   "2048": 76.35,
+   "4096": 79.25,
+   "8192": 81.1,
+   "16384": 81.7
+  },
+  "S": null,
+  "R": null
+ },
+ "tests": {
+  "H1_logk_RL_minus_R": {
+   "est_log": 0.5872,
+   "ci95_log": [
+    0.4804,
+    0.6672
+   ],
+   "P": 0.0,
+   "supported": true
+  },
+  "logk_RL_minus_S": {
+   "est_log": 0.5075,
+   "ci95_log": [
+    0.4003,
+    0.6138
+   ],
+   "P": 0.0
+  },
+  "logk_S_minus_R": {
+   "est_log": 0.0797,
+   "ci95_log": [
+    -0.0267,
+    0.1868
+   ],
+   "P": 0.1722
+  },
+  "H2_long_share_S_minus_R": {
+   "median_tokens": 2788,
+   "n_mixed": 180,
+   "est": -10.694,
+   "ci95": [
+    -15.0,
+    -6.5278
+   ],
+   "P": 0.0,
+   "S_share": 28.33,
+   "R_share": 39.03,
+   "supported": true
+  }
+ },
+ "drift_only_prediction": {
+  "RL": {
+   "1024": {
+    "observed": 11.4,
+    "predicted": 10.84
+   },
+   "2048": {
+    "observed": 3.8,
+    "predicted": 4.11
+   },
+   "4096": {
+    "observed": 1.85,
+    "predicted": 2.08
+   },
+   "8192": {
+    "observed": 1.25,
+    "predicted": 0.72
+   }
+  }
+ }
+}
