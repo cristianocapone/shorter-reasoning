@@ -43,10 +43,10 @@ def at(B, A, t):
     return float(np.interp(np.log2(min(t, B[-1])), np.log2(B), A))
 
 
-fig = plt.figure(figsize=(7.2, 3.22))
-axa = fig.add_axes([0.068, 0.22, 0.334, 0.70])
-axb = fig.add_axes([0.492, 0.22, 0.212, 0.70])
-axc = fig.add_axes([0.791, 0.22, 0.2, 0.70])
+fig = plt.figure(figsize=(7.2, 3.4))
+axa = fig.add_axes([0.062, 0.2, 0.318, 0.72])
+axb = fig.add_axes([0.452, 0.3, 0.232, 0.62])
+axc = fig.add_axes([0.758, 0.3, 0.232, 0.62])
 
 # At unit noise E[T] = a/v, so constant model-implied duration is y - x = constant.
 norm = TwoSlopeNorm(vmin=-7, vcenter=0, vmax=7); cmap = plt.get_cmap("RdBu")
@@ -129,30 +129,63 @@ axa.text(0.26, -0.22, "Forced-answer gain (points)", transform=axa.transAxes,
          fontsize=5.6, va="center", color=INK2)
 
 # ---- b: drift-only prediction of the forced-answer gain ----
-axb.plot([-10, 20], [-10, 20], color=AXIS, lw=0.6)
+LAB = {}
+LAB_OFF = {"dler": (0.3, -1.5, "left"), "thinkprune": (0.4, -1.3, "left"), "dsr": (0.4, -1.2, "left"),
+           "arora_a0": (0.4, -1.4, "left"), "l1max4k": (0.5, -0.9, "left"), "arora_a02": (0.9, 3.6, "left")}
+axb.fill_between([-10, 25], [-12, 23], [-8, 27], color=GRID, lw=0, zorder=0)       # within 2 points
+axb.plot([-10, 25], [-10, 25], color=AXIS, lw=0.6, zorder=1)
 for m, b in PAIRS:
     k = D["contrasts"][f"{m}-{b}"]["speed_ratio"]
     B, Am = forced_curve(m); _, Ab = forced_curve(b)
     valid = [i for i, t in enumerate(B) if B[0] <= k * t <= B[-1] and (m != "l1max4k" or t <= 4096)]
-    pred = [at(B, Ab, k * B[i]) - Ab[i] for i in valid]
+    if not valid:
+        continue
+    pred = np.array([at(B, Ab, k * B[i]) - Ab[i] for i in valid])
     obs = (Am - Ab)[valid]
-    axb.plot(pred, obs, "o" if b in ("r1base", "dsr") else "s", ms=3.2, color=COL[m], mew=0, alpha=0.9)
-for m, (xx, yy) in {"dler": (8.25, 8.55), "dsr": (11.4, 10.1), "l1max4k": (3.1, -3.72), "arora_a02": (0.6, 12.0)}.items():
-    axb.text(xx, yy, NAME[m], fontsize=5.8, color=COL[m], ha="left", va="center")
+    pub = b in ("r1base", "dsr")
+    axb.plot(pred, obs, "-", color=COL[m], lw=0.6, alpha=0.6, zorder=2)
+    if m in LAB_OFF:
+        dx, dy, ha = LAB_OFF[m]; i_ = int(np.argmax(pred)); LAB[m] = (pred[i_] + dx, obs[i_] + dy, ha)
+    sizes = 2.2 + 0.9 * np.arange(len(valid))                                      # larger marker = larger budget
+    for x_, y_, s_ in zip(pred, obs, sizes):
+        axb.plot([x_], [y_], "o" if pub else "s", ms=s_, color=COL[m], mew=0, alpha=0.95, zorder=3)
+# prospective test on 1,200 new problems at 1,024 tokens (data/phase_transfer/result.json; pre-registered)
+_pt = os.path.join(ROOT, "data", "phase_transfer", "predictions.json")
+PT = {"dler": (19.2, 18.5), "arora_a02": (0.0, 12.9)}
+for m, (pr, ob) in PT.items():
+    axb.plot([pr], [ob], marker="*", ms=7.5, mfc="white", mec=COL[m], mew=0.9, zorder=4)
+for m, (xx, yy, ha) in LAB.items():
+    axb.text(xx, yy, NAME[m], fontsize=5.6, color=COL[m], ha=ha, va="center")
 axb.plot([], [], "o", ms=3.2, color=INK2, mew=0, label="published, MATH-500")
 axb.plot([], [], "s", ms=3.2, color=INK2, mew=0, label="replay, Qwen3-4B")
-axb.legend(frameon=False, fontsize=5.6, loc="lower right", handletextpad=0.2)
-axb.set_xlim(-2, 19); axb.set_ylim(-8, 19)
-axb.set_xlabel("predicted from drift alone (points)")
+axb.plot([], [], "*", ms=6, mfc="white", mec=INK2, mew=0.8, label="new problems, 1k (pre-reg.)")
+axb.legend(frameon=False, fontsize=5.2, loc="lower right", handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3)
+axb.set_xlim(-2, 21); axb.set_ylim(-8, 21)
+axb.set_xlabel("gain predicted from drift alone (points)")
 axb.set_ylabel("observed forced-answer gain (points)")
-
+axb.text(0.03, 0.97, "marker size: budget", transform=axb.transAxes, fontsize=5.0, color=MUTED, va="top")
 
 # ---- c: finished share, fit against observation ----
-axc.plot([0, 100], [0, 100], color=AXIS, lw=0.6)
+axc.fill_between([0, 101], [-2, 99], [2, 103], color=GRID, lw=0, zorder=0)
+axc.plot([0, 101], [0, 101], color=AXIS, lw=0.6, zorder=1)
+BUD = ["1024", "2048", "4096", "8192", "16384", "32768"]
+errs = []
 for key, v in D["arms"].items():
-    arm = key.split("|")[0]
-    o = [v["F_obs"][k] for k in v["F_obs"]]; p = [v["F_pred"][k] for k in v["F_obs"]]
-    axc.plot(p, o, "o", ms=2.6, color=COL.get(arm, "#2f3e5c" if arm in ("r1base", "base") else INK2), mew=0, alpha=0.85)
+    arm, fam = key.split("|")
+    col = COL.get(arm, "#2f3e5c")
+    ks = [b for b in BUD if b in v["F_obs"]]
+    o = np.array([v["F_obs"][b] for b in ks]); p = np.array([v["F_pred"][b] for b in ks])
+    errs += list(p - o)
+    axc.plot(p, o, "-", color=col, lw=0.5, alpha=0.5, zorder=2)
+    axc.scatter(p, o, s=[4 + 3 * BUD.index(b) for b in ks], marker="o" if fam == "ext" else "s", color=col,
+                edgecolors="white", linewidths=0.3, zorder=3)
+errs = np.abs(np.array(errs))
+w = D["arms"]["arora_a02|ext"]
+axc.annotate("length penalty, 1k", xy=(w["F_pred"]["1024"], w["F_obs"]["1024"]), xytext=(38, 12), fontsize=5.4,
+             color=COL["arora_a02"], arrowprops=dict(arrowstyle="-", color=COL["arora_a02"], lw=0.5, shrinkB=2))
+axc.text(0.03, 0.97, f"{len(errs)} model–budget cells\nmedian error {np.median(errs):.1f} points\n"
+         f"{(errs <= 2).mean() * 100:.0f}% within 2 points (grey band)", transform=axc.transAxes, fontsize=5.2,
+         color=INK2, va="top", linespacing=1.3)
 axc.set_xlim(0, 101); axc.set_ylim(0, 101)
 axc.set_xlabel("finished by the budget, Wald fit (%)")
 axc.set_ylabel("finished by the budget, observed (%)")
